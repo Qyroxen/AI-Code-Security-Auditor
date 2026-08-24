@@ -1,5 +1,10 @@
 # Changelog
 
+## [v2.0.0] - 2026-08-24
+
+Implemented: Security pattern scanning; Hardcoded secret detection
+
+
 ## [v1.1.0] - 2025
 
 ### Added

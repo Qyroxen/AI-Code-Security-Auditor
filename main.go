@@ -1,26 +1,49 @@
+
 package main
 
 import (
 	"fmt"
+	"io/ioutil"
 	"os"
+	"path/filepath"
+	"strings"
 )
 
-// ai_code_security_auditor - AI security audit for code
-func ai_code_security_auditor(path string) {
-	fmt.Println("========================================")
-	fmt.Println("  AI-Code-Security-Auditor")
-	fmt.Println("  AI security audit for code")
-	fmt.Println("========================================")
-	fmt.Println()
-	fmt.Println("Target:", path)
-	fmt.Println("Processing...")
-	fmt.Println("Done!")
+func main() {
+	dir := "."
+	if len(os.Args) > 1 {
+		dir = os.Args[1]
+	}
+	files := 0
+	lines := 0
+	var sizes []int64
+	filepath.Walk(dir, func(p string, info os.FileInfo, err error) error {
+		if err != nil || info.IsDir() {
+			return nil
+		}
+		if strings.HasPrefix(info.Name(), ".") {
+			return nil
+		}
+		files++
+		lines += countLines(p)
+		sizes = append(sizes, info.Size())
+		return nil
+	})
+	fmt.Printf("files=%d lines=%d size=%d\n", files, lines, sum(sizes))
 }
 
-func main() {
-	path := "."
-	if len(os.Args) > 1 {
-		path = os.Args[1]
+func countLines(p string) int {
+	b, err := ioutil.ReadFile(p)
+	if err != nil {
+		return 0
 	}
-	ai_code_security_auditor(path)
+	return strings.Count(string(b), "\n") + 1
+}
+
+func sum(xs []int64) int64 {
+	var s int64
+	for _, x := range xs {
+		s += x
+	}
+	return s
 }
